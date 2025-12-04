@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Tập CRUD DOM: Quản Lý Sản Phẩm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans py-10 px-4">
+
+    <h1 class="text-3xl font-bold text-center text-[#7895a2] mb-8">
+        Bài Tập CRUD DOM: Quản Lý Sản Phẩm
+    </h1>
+
+    <div id="product-form-area" class="max-w-4xl mx-auto bg-white shadow-lg rounded-lg p-6 mb-8">
+        <h2 class="text-xl font-bold text-[#7895a2] mb-4">Thêm Sản phẩm Mới</h2>
+        
+        <div class="mb-4">
+            <input type="text" id="product-name-input" placeholder="Tên Sản phẩm" 
+                   class="w-full border border-gray-300 rounded p-3 focus:outline-none focus:border-[#7895a2] transition-colors" />
+        </div>
+        
+        <div class="mb-4">
+            <input type="number" id="product-price-input" placeholder="Giá (VNĐ)" 
+                   class="w-full border border-gray-300 rounded p-3 focus:outline-none focus:border-[#7895a2] transition-colors" />
+        </div>
+
+        <div class="flex gap-2">
+            <button id="add-product-btn" 
+                    class="bg-[#7895a2] hover:bg-[#607d8b] text-white font-bold py-2 px-6 rounded transition duration-300 shadow-md">
+                Thêm Sản phẩm
+            </button>
+
+            <button id="update-product-btn" 
+                    class="hidden bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded transition duration-300 shadow-md">
+                Lưu Thay đổi
+            </button>
+            
+            <button id="cancel-edit-btn" 
+                    class="hidden bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-6 rounded transition duration-300 shadow-md">
+                Hủy
+            </button>
+        </div>
+    </div>
+
+    <div id="product-list-area" class="max-w-4xl mx-auto">
+        <h2 class="text-2xl font-bold text-gray-700 mb-4">Danh sách Sản phẩm</h2>
+        
+        <div class="bg-white shadow-md rounded-lg overflow-hidden">
+            <table id="product-table" class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-[#7895a2] text-white">
+                        <th class="p-4 border-b border-gray-200 w-16">ID</th>
+                        <th class="p-4 border-b border-gray-200">Tên Sản phẩm</th>
+                        <th class="p-4 border-b border-gray-200 w-48">Giá</th>
+                        <th class="p-4 border-b border-gray-200 w-48">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="product-tbody">
+                    <tr class="border-b hover:bg-gray-50 transition duration-150">
+                        <td class="p-4 text-gray-700 font-medium">1</td>
+                        <td class="product-name p-4 text-gray-700">Bàn phím cơ</td>
+                        <td class="product-price p-4 text-gray-700 font-bold">1.200.000</td>
+                        <td class="p-4">
+                            <button class="edit-btn bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded mr-2 shadow-sm">Sửa</button>
+                            <button class="delete-btn bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded shadow-sm">Xóa</button>
+                        </td>
+                    </tr>
+                    <tr class="border-b hover:bg-gray-50 transition duration-150">
+                        <td class="p-4 text-gray-700 font-medium">2</td>
+                        <td class="product-name p-4 text-gray-700">Máy tính bàn</td>
+                        <td class="product-price p-4 text-gray-700 font-bold">15.000.000</td>
+                        <td class="p-4">
+                            <button class="edit-btn bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded mr-2 shadow-sm">Sửa</button>
+                            <button class="delete-btn bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded shadow-sm">Xóa</button>
+                        </td>
+                    </tr>
+                    <tr class="border-b hover:bg-gray-50 transition duration-150">
+                        <td class="p-4 text-gray-700 font-medium">3</td>
+                        <td class="product-name p-4 text-gray-700">Laptop cơ bản</td>
+                        <td class="product-price p-4 text-gray-700 font-bold">22.000.000</td>
+                        <td class="p-4">
+                            <button class="edit-btn bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded mr-2 shadow-sm">Sửa</button>
+                            <button class="delete-btn bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded shadow-sm">Xóa</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // --- KHAI BÁO BIẾN ---
+        const nameInput = document.getElementById('product-name-input');
+        const priceInput = document.getElementById('product-price-input');
+        
+        const addBtn = document.getElementById('add-product-btn');
+        const updateBtn = document.getElementById('update-product-btn');
+        const cancelBtn = document.getElementById('cancel-edit-btn');
+        
+        const tableBody = document.getElementById('product-tbody');
+
+        let currentEditRow = null; // Biến lưu dòng đang sửa
+
+        // --- HÀM HỖ TRỢ ---
+        
+        // Format tiền tệ (1000000 -> 1.000.000)
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN').format(amount);
+        }
+
+        // Reset form về ban đầu
+        function resetForm() {
+            nameInput.value = '';
+            priceInput.value = '';
+            currentEditRow = null;
+
+            // Đổi trạng thái nút
+            addBtn.classList.remove('hidden');    // Hiện Thêm
+            updateBtn.classList.add('hidden');    // Ẩn Lưu
+            cancelBtn.classList.add('hidden');    // Ẩn Hủy
+        }
+
+        // --- CÁC HÀM XỬ LÝ CHÍNH ---
+
+        // 1. THÊM SẢN PHẨM (addProduct)
+        function addProduct() {
+            const name = nameInput.value.trim();
+            const price = priceInput.value.trim();
+
+            if (!name || !price) {
+                alert("Vui lòng nhập đầy đủ Tên và Giá!");
+                return;
+            }
+
+            // Tự động tính ID tiếp theo
+            const rows = tableBody.querySelectorAll('tr');
+            let lastId = 0;
+            if (rows.length > 0) {
+                lastId = parseInt(rows[rows.length - 1].cells[0].innerText);
+            }
+            const newId = lastId + 1;
+
+            // Tạo dòng tr mới
+            const newRow = document.createElement('tr');
+            newRow.className = "border-b hover:bg-gray-50 transition duration-150";
+            
+            // Gán HTML
+            newRow.innerHTML = `
+                <td class="p-4 text-gray-700 font-medium">${newId}</td>
+                <td class="product-name p-4 text-gray-700">${name}</td>
+                <td class="product-price p-4 text-gray-700 font-bold">${formatCurrency(price)}</td>
+                <td class="p-4">
+                    <button class="edit-btn bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded mr-2 shadow-sm">Sửa</button>
+                    <button class="delete-btn bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded shadow-sm">Xóa</button>
+                </td>
+            `;
+
+            // Thêm vào cuối bảng (appendChild)
+            tableBody.appendChild(newRow);
+
+            // Gán sự kiện cho nút mới tạo
+            attachEvents(newRow);
+
+            resetForm();
+        }
+
+        // 2. CHUẨN BỊ SỬA (prepareEdit)
+        function prepareEdit(btn) {
+            // Dùng closest lấy dòng chứa nút bấm
+            const row = btn.closest('tr');
+            currentEditRow = row;
+
+            // Lấy dữ liệu
+            const name = row.querySelector('.product-name').innerText;
+            const priceStr = row.querySelector('.product-price').innerText;
+            const price = priceStr.replace(/\./g, ''); // Bỏ dấu chấm để đưa vào input number
+
+            // Đưa lên form
+            nameInput.value = name;
+            priceInput.value = price;
+
+            // Đổi nút
+            addBtn.classList.add('hidden');
+            updateBtn.classList.remove('hidden');
+            cancelBtn.classList.remove('hidden');
+        }
+
+        // 3. CẬP NHẬT SẢN PHẨM (updateProduct)
+        function updateProduct() {
+            if (!currentEditRow) return;
+
+            const name = nameInput.value.trim();
+            const price = priceInput.value.trim();
+
+            if (!name || !price) {
+                alert("Vui lòng nhập đủ thông tin!");
+                return;
+            }
+
+            // Cập nhật DOM
+            currentEditRow.querySelector('.product-name').innerText = name;
+            currentEditRow.querySelector('.product-price').innerText = formatCurrency(price);
+
+            resetForm();
+        }
+
+        // 4. XÓA SẢN PHẨM (deleteProduct)
+        function deleteProduct(btn) {
+            if (confirm("Bạn có chắc chắn xóa?")) {
+                const row = btn.closest('tr');
+                row.remove();
+                
+                // Nếu đang sửa dòng bị xóa thì reset form
+                if(row === currentEditRow) resetForm();
+            }
+        }
+
+        // --- GÁN SỰ KIỆN (addEventListener) ---
+
+        // Hàm gán sự kiện cho nút Sửa/Xóa trong dòng
+        function attachEvents(row) {
+            row.querySelector('.edit-btn').addEventListener('click', function() {
+                prepareEdit(this);
+            });
+            row.querySelector('.delete-btn').addEventListener('click', function() {
+                deleteProduct(this);
+            });
+        }
+
+        // Sự kiện cho nút tĩnh
+        addBtn.addEventListener('click', addProduct);
+        updateBtn.addEventListener('click', updateProduct);
+        cancelBtn.addEventListener('click', resetForm);
+
+        // Chạy lần đầu cho dữ liệu mẫu
+        document.querySelectorAll('#product-table tbody tr').forEach(row => {
+            attachEvents(row);
+        });
+
+    </script>
+</body>
+</html>
